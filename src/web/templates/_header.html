@@ -1,0 +1,5 @@
+{% from "_icons.html" import icon %}
+<header class="top"><div class="top-in">
+<h1 class="brand">{{ icon("chart-pie", 24) }}Activity wheel</h1>
+{% if state.auth %}{% include "_conn.html" %}{% endif %}
+</div></header>

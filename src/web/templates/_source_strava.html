@@ -1,0 +1,23 @@
+{% from "_icons.html" import icon %}
+{% set errors = errors|default({}, true) %}
+{% if state.auth is none %}
+<p class="small">Strava is not set up. Add STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET to .env and restart.</p>
+{% elif not state.auth.connected %}
+<p class="small">Connect to Strava to fetch your rides.</p>
+<a href="/strava/connect"><img class="strava-connect" src="/static/strava/connect-with-strava-orange@2x.png" alt="Connect with Strava"></a>
+{% else %}
+<form id="fetch-form" hx-post="/strava/fetch" hx-target="#main" hx-swap="innerHTML">
+<div class="row">
+<div class="field"><label class="label" for="from">From</label><input class="input" id="from" name="from" type="date" value="{{ state.fetch_form.from_date }}"{% if errors.get("from") %} aria-invalid="true"{% endif %}></div>
+<div class="field"><label class="label" for="to">To</label><input class="input" id="to" name="to" type="date" value="{{ state.fetch_form.to_date }}"{% if errors.get("to") %} aria-invalid="true"{% endif %}></div>
+</div>
+{% if errors.get("from") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["from"] }}</p>{% endif %}
+{% if errors.get("to") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["to"] }}</p>{% endif %}
+{% if errors.get("dates") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["dates"] }}</p>{% endif %}
+<label class="check"><input type="checkbox" name="include_commutes"{% if state.fetch_form.include_commutes %} checked{% endif %}>Include commutes</label>
+<p class="small">Only rides are fetched, of every type. At most 85 at a time.</p>
+<button class="btn primary wide" type="submit">{{ icon("refresh-cw") }}{% if state.fetch %}Fetch again{% else %}Fetch rides{% endif %}</button>
+</form>
+{% if state.fetch %}{% include "_clear_rides.html" %}{% endif %}
+<img class="powered-logo" src="/static/strava/powered-by-strava-orange.svg" alt="Powered by Strava">
+{% endif %}

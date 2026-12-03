@@ -1,0 +1,15 @@
+{% from "_icons.html" import icon %}
+<section class="card status" aria-live="polite" hx-get="/status" hx-trigger="every 1s" hx-swap="outerHTML">
+<p class="label">{{ status.stage }}</p>
+{% if status.total %}
+<div class="bar" role="progressbar" aria-label="{{ status.stage }}" aria-valuenow="{{ status.done }}" aria-valuemin="0" aria-valuemax="{{ status.total }}"><span style="width:{{ (100 * status.done / status.total)|round|int }}%"></span></div>
+<p class="small ink status-line"><span>Fetching ride {{ status.done }} of {{ status.total }}</span><span>{{ status.label }}</span></p>
+{% else %}
+<div class="bar slide" role="progressbar" aria-label="{{ status.stage }}" aria-valuetext="In progress"><span></span></div>
+<p class="small ink">{{ status.label }}</p>
+{% endif %}
+{% if status.kind == "fetch" and status.stopping %}<p class="small ink">Stopping</p>
+{% elif status.kind == "fetch" %}<button class="btn danger wide" type="button" hx-post="/strava/fetch/stop" hx-target="closest .status" hx-swap="outerHTML">{{ icon("circle-stop") }}Stop fetching</button>
+{% endif %}
+{% if status.kind == "wheel" and state.options.output == "png" %}<p class="small">A PNG usually takes 10 to 40 seconds.</p>{% endif %}
+</section>

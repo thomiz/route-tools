@@ -1,0 +1,17 @@
+{% from "_icons.html" import icon %}
+<div class="banner" role="alert">
+{{ icon("triangle-alert") }}
+<div class="banner-body">
+<p class="banner-title">{{ banner.title }}</p>
+{% if banner.text %}<p class="small ink">{{ banner.text }}</p>{% endif %}
+{% if banner.retry == "fetch" %}
+<button class="btn" type="button" hx-post="/strava/fetch" hx-include="#fetch-form" hx-target="#main" hx-swap="innerHTML">{{ icon("refresh-cw") }}Try again</button>
+{% elif banner.retry %}
+<button class="btn" type="button" hx-post="/generate" hx-include="#wheel-form" hx-target="#main" hx-swap="innerHTML">{{ icon("refresh-cw") }}Try again</button>
+{% endif %}
+{% if banner.connect %}
+<a href="/strava/connect"><img class="strava-connect" src="/static/strava/connect-with-strava-orange@2x.png" alt="Connect with Strava"></a>
+{% endif %}
+</div>
+<button class="x btn banner-x" type="button" aria-label="Close" data-remove=".banner">{{ icon("x") }}</button>
+</div>

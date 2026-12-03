@@ -1,0 +1,30 @@
+{% from "_icons.html" import icon %}
+<section class="card result" aria-labelledby="res-h">
+<div class="result-head">
+<div>
+<h2 id="res-h" class="result-title">{% if result.first_date %}{{ result.first_date|date_range(result.last_date) }}{% else %}Activity wheel{% endif %}</h2>
+<p class="small">{{ summary }}</p>
+</div>
+{% if result.kind == "png" %}
+<a class="btn primary" href="/result/{{ PNG_NAME }}?download=1" download>{{ icon("download") }}Download PNG</a>
+{% else %}
+<div class="row">
+<a class="btn primary" href="/result/{{ HTML_NAME }}?download=1" download>{{ icon("download") }}Download wheel page</a>
+<a class="btn" href="/result/{{ DAY_NAME }}?download=1" download>{{ icon("download") }}Download day page</a>
+</div>
+{% endif %}
+</div>
+<div class="stats">
+<div class="stat"><p class="label">Distance</p><div class="v">{{ distance }} <span class="u">km</span></div></div>
+<div class="stat"><p class="label">Elevation gain</p><div class="v">{{ elevation }} <span class="u">m</span></div></div>
+<div class="stat"><p class="label">Rides</p><div class="v">{{ result.totals.rides }}</div></div>
+<div class="stat"><p class="label">Elapsed time</p><div class="v">{{ result.totals.elapsed }}</div></div>
+{% if result.totals.transit_km > 0 %}<div class="stat"><p class="label">Train or ferry</p><div class="v">≈ {{ transit }} <span class="u">km</span></div></div>{% endif %}
+</div>
+{% if result.kind == "png" %}
+<div class="frame {{ frame }}"><img src="/result/{{ PNG_NAME }}?v={{ state.result_version }}" alt="Activity wheel of {{ result.totals.rides }} rides"></div>
+{% else %}
+<div class="frame {{ frame }}"><iframe class="wheel-page" src="/result/{{ HTML_NAME }}?v={{ state.result_version }}" title="Interactive activity wheel"></iframe></div>
+<p class="small">Put both files in the docs folder to publish them on GitHub Pages.</p>
+{% endif %}
+</section>

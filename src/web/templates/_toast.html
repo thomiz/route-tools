@@ -1,0 +1,7 @@
+{% from "_icons.html" import icon %}
+<div class="toast" role="status">
+{{ icon("circle-check") }}
+<span>{{ toast }}</span>
+<button class="x" type="button" aria-label="Close" data-remove=".toast">{{ icon("x") }}</button>
+<span class="cd"></span>
+</div>

@@ -1,0 +1,30 @@
+{% from "_icons.html" import icon %}
+{% set errors = errors|default({}, true) %}
+{% set rides = state.fetch.rides if state.fetch else [] %}
+{% set usable = rides|selectattr("has_gps")|list %}
+{% set ticked = state.chosen if state.chosen is not none else (usable|map(attribute="id")|list) %}
+{% set chosen = usable|selectattr("id", "in", ticked)|list %}
+{% set chosen_km = (chosen|sum(attribute="distance_m")) / 1000 %}
+{% set swatches = day_swatches(rides, ticked) %}
+<section class="card" aria-labelledby="list-h">
+<h2 id="list-h">{{ icon("route") }}Rides from Strava<span class="count" data-ride-count>{{ chosen|length }} of {{ rides|length }} chosen · {{ chosen_km|km }}</span></h2>
+{% if errors.get("rides") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["rides"] }}</p>{% endif %}
+<div class="choose-strip">
+<button class="btn link-btn" type="button" data-choose="all">Choose all</button>
+<button class="btn link-btn" type="button" data-choose="none">Choose none</button>
+</div>
+<div class="list">
+{% for ride in rides %}
+{% set is_ticked = ride.id in ticked %}
+<label class="li{% if not ride.has_gps %} off{% endif %}" for="r{{ ride.id }}" data-date="{{ ride.local_date.isoformat() }}" data-km="{{ "%.1f"|format(ride.distance_m / 1000) }}">
+<input id="r{{ ride.id }}" type="checkbox" name="ride" value="{{ ride.id }}" form="wheel-form"{% if is_ticked %} checked{% endif %}{% if not ride.has_gps %} disabled{% endif %}>
+<span class="sw"{% if swatches.get(ride.id) %} data-day="{{ swatches[ride.id] }}"{% endif %}></span>
+<div class="grow"><span class="name">{{ ride.name }}</span><span class="small">{{ ride.local_date|ride_date }}</span></div>
+{% if ride.commute %}<span class="badge">{{ icon("briefcase") }}Commute</span>{% endif %}
+{% if not ride.has_gps %}<span class="badge">{{ short_sport(ride.sport_type) }}</span><span class="badge">{{ icon("map-pin-off") }}No GPS track</span>{% endif %}
+<span class="small num ride-num">{{ (ride.distance_m / 1000)|km }} · {{ ride.elevation_m|metres }}</span>
+</label>
+{% endfor %}
+</div>
+<p class="small">The coloured dot is the ride's colour in the wheel. Rides without a GPS track cannot be drawn.</p>
+</section>

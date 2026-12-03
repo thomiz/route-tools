@@ -1,0 +1,103 @@
+/* Route Tools — generated from tokens.json */
+:root, [data-theme="light"] {
+  --surface: #ffffff; /* Page background, cards, the white top section. */
+  --surface-raised: #f5f6f8; /* Grey page ground behind cards, toolbar strips, neutral badge background, progress track. */
+  --ink: #16191d; /* Body text and headings on surface, surface-raised and accent-tint; toast background. */
+  --ink-muted: #59616b; /* Secondary text and neutral badge text on surface and surface-raised; control borders; ring around day swatches. */
+  --line: #dde1e6; /* Dividers between rows and sections only; never a control border. */
+  --accent: #1d4ed8; /* The one accent: primary button, links, focus ring, checked checkboxes and switches, progress fill. */
+  --on-accent: #ffffff; /* Text and icons on accent. */
+  --accent-tint: #e8eefc; /* Selected source tab, hovered ride row; ink or accent text on it. */
+  --danger: #b42318; /* Error banner icon, danger button text and border. */
+  --success-text: #1a7f37; /* Success text and icon on success-tint and surface (Strava connected). */
+  --success-tint: #ecf8ef; /* Success badge background. */
+  --warning-text: #8a5a00; /* Non-blocking warning text and icon on warning-tint and surface (little Strava quota left). */
+  --warning-tint: #fdf1cc; /* Warning badge background. */
+  --error-text: #a8201a; /* Inline field message and its icon on surface; error badge text on error-tint. */
+  --error-tint: #fbe9e7; /* Error badge background. */
+  --wheel-day-1: #ff0000; /* Wheel only: first day's route and profile (matplotlib red). Also the day swatch in the ride list, ringed in ink-muted. */
+  --wheel-day-2: #ffa500; /* Wheel only: second day (orange). Day swatch, ringed in ink-muted. */
+  --wheel-day-3: #ffff00; /* Wheel only: third day (yellow). Day swatch, ringed in ink-muted; invisible on surface without the ring. */
+  --wheel-day-4: #008000; /* Wheel only: fourth day (green). Day swatch, ringed in ink-muted. */
+  --wheel-day-5: #0000ff; /* Wheel only: fifth day (blue). Day swatch, ringed in ink-muted. */
+  --wheel-day-6: #4b0082; /* Wheel only: sixth day (indigo). Day swatch, ringed in ink-muted. */
+  --wheel-day-7: #ee82ee; /* Wheel only: seventh day (violet); day eight starts again at wheel-day-1. Day swatch, ringed in ink-muted. */
+  --wheel-gradient-1: #1d4e89; /* Wheel day view only: gradient below -6 %. */
+  --wheel-gradient-2: #6fa8dc; /* Wheel day view only: gradient -6 to -2 %. */
+  --wheel-gradient-3: #4caf50; /* Wheel day view only: gradient -2 to 2 %. */
+  --wheel-gradient-4: #f2c94c; /* Wheel day view only: gradient 2 to 5 %. */
+  --wheel-gradient-5: #f2994a; /* Wheel day view only: gradient 5 to 8 %. */
+  --wheel-gradient-6: #d64545; /* Wheel day view only: gradient 8 to 12 %. */
+  --wheel-gradient-7: #7b2d8b; /* Wheel day view only: gradient above 12 %. */
+  --wheel-dark-ground: #121417; /* Ground of the dark wheel (the default background), and the frame the result sits in when the dark background is chosen. */
+  --wheel-dark-text: #e0e6ed; /* Wheel labels on wheel-dark-ground, and on a transparent wheel with the dark theme. */
+  --wheel-dark-border: #3a404a; /* Wheel rim and sector borders on wheel-dark-ground. */
+  --wheel-dark-summary: #25313a; /* Summary sector fill on a dark wheel. */
+  --wheel-dark-divider: #2b303a; /* Sector dividers on wheel-dark-ground. */
+  --wheel-white-ground: #ffffff; /* Ground of the white wheel. */
+  --wheel-light-text: #121417; /* Wheel labels on wheel-white-ground, and on a transparent wheel with the light theme. */
+  --wheel-light-border: #6c757d; /* Wheel rim, sector borders and dividers on a white or light transparent wheel. */
+  --wheel-light-summary: #e1e9e9; /* Summary sector fill on a white or light transparent wheel. */
+  --wheel-transparent-dark-border: #aab4bd; /* Wheel rim, borders and dividers on a transparent wheel with the dark theme. */
+}
+:root {
+  --space-1: 4px; /* Icon to text, badge padding. */
+  --space-2: 8px; /* Between related controls, row gap, progress bar height. */
+  --space-3: 12px; /* Ride row padding. */
+  --space-4: 16px; /* Page gutter, card padding. */
+  --space-6: 24px; /* Between sections and cards. */
+  --radius-sm: 4px; /* Inputs, checkboxes, file drop zone. */
+  --radius-md: 8px; /* Buttons, menus. */
+  --radius-lg: 12px; /* Cards, banners, the result frame. */
+  --radius-pill: 999px; /* Badges, progress bars, switches, day swatches. */
+  --touch-target: 44px; /* Minimum height and width of anything tapped; text fields are 44px tall. */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-display: 700 40px/44px var(--font-sans); /* Big totals above the result: distance, elevation gain, rides. Tabular figures. */
+  --text-title: 700 20px/26px var(--font-sans); /* Page title in the top section, result heading. */
+  --text-heading: 600 16px/22px var(--font-sans); /* Card and section headings. */
+  --text-body: 400 15px/22px var(--font-sans); /* Running text, ride names, form values. */
+  --text-small: 500 13px/18px var(--font-sans); /* Ride meta, badge text, help under fields, progress text. */
+  --text-label: 600 12px/16px var(--font-sans); /* Uppercase labels above values and option groups. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}

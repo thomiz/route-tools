@@ -2,6 +2,16 @@
 
 Python script for generating an activity wheel infographics for multi day rides based on gpx data.
 
+The wheel can be made from the command line or from a small web app that runs on your computer or in Docker and can fetch rides from Strava.
+
+## Ways to run
+
+- **Command line**: `generate-wheel.py` reads a GPX folder and writes the PNG or the interactive pages. Python with pip, or uv. → [Run script](#run-script)
+- **Web app on your computer**: `./run-web-app.sh`, open http://localhost:8000. Needs uv and a `.env` file. → [Web app](#web-app)
+- **Web app in Docker**: `./create-container-route-tools.sh`, open `http://<host>:8006`. Needs Docker and a `.env` file. → [Docker](#docker)
+
+Both web app ways read the same `.env` (copy `.env.example`); the command line needs no `.env`.
+
 ## Example output
 
 Example output for a weeks trip to Scotland. 
@@ -68,6 +78,8 @@ Install the required libraries using pip:
 pip install gpxpy matplotlib numpy requests pillow
 ~~~
 
+With [uv](https://docs.astral.sh/uv/), `uv sync` installs everything, including the web app.
+
 ## Run script
 
 Run the script with the directory containing your GPX files:
@@ -75,6 +87,14 @@ Run the script with the directory containing your GPX files:
 ~~~powershell
 python src\generate-wheel.py "C:\path\to\gpx_tracks"
 ~~~
+
+With uv, from the repository folder:
+
+~~~bash
+uv run python src/generate-wheel.py "path/to/gpx_tracks"
+~~~
+
+Every option below works the same way after `uv run python src/generate-wheel.py`.
 
 ### Arguments and switches
 
@@ -148,6 +168,9 @@ when opened. `--background` and `--transparent-theme` also set the page colours.
 ### Publish on GitHub Pages
 
 Generate the interactive pages, then commit and push the `docs` folder.
+Interactive pages downloaded from the web app keep their names
+(`activity_wheel.html`, `activity_wheel_day.html`), so they go into `docs/`
+the same way.
 In the repository's **Settings → Pages**, choose **Deploy from a branch**,
 select the publishing branch and the **/docs** folder, then save.
 Open `https://thomiz.github.io/route-tools/activity_wheel.html` once deployed.
@@ -160,7 +183,107 @@ have their OpenStreetMap tile requests blocked due to a missing Referer.
 Review the embedded route locations before publishing: the generated pages
 contain the route data and will be publicly accessible.
 
+## Web app
+
+The same wheel can be made from a small web app, which runs in Docker or
+directly on your computer. It takes GPX files or fetches rides from Strava,
+offers every option the command line has, writes a PNG image or the
+interactive pages, shows the totals, and lets you download the result.
+Nothing is stored: the files and the result live in memory and are gone after
+a restart.
+
+### On your computer
+
+`cp .env.example .env` once (the empty values are fine as long as you do not
+use Strava), then `./run-web-app.sh`, and open http://localhost:8000. `uv`
+installs the dependencies on the first run. Stop it with Ctrl+C. The log,
+including error details, is in that terminal.
+
+Options go to uvicorn: `./run-web-app.sh --port 8010` for another port;
+`./run-web-app.sh --host 0.0.0.0` to open it from other devices on your network
+at `http://<this computer's name>:8000` (then use that name as the Strava
+callback domain, see below).
+
+On Windows, where the script does not run, use from the repository folder:
+
+~~~powershell
+cd src
+uv run --env-file ..\.env uvicorn web.main:app --log-config web/uvicorn_log_config.ini
+~~~
+
+To run it on a server instead, see **Docker**.
+
+## Strava API app
+
+Create or reuse an API application at https://www.strava.com/settings/api.
+Set its **Authorization Callback Domain** to the host name you open the app
+on — for example `localhost`, or your server's name if you open
+`http://myserver:8006`. `localhost` always works. The callback domain has no
+port, so `localhost` covers both the app on your computer (port 8000) and a
+container on the same computer (port 8006).
+
+### Set up .env
+
+Copy `.env.example` to `.env` in the repository folder and fill in the Client
+ID and Client Secret from the API application page:
+
+~~~bash
+STRAVA_CLIENT_ID=12345
+STRAVA_CLIENT_SECRET=your-client-secret
+# TZ=Europe/Oslo
+~~~
+
+`TZ` is only needed in Docker; see **Docker**. `.env` is git-ignored, so the
+secret stays on your computer.
+
+The app reads `.env` when it starts: restart it after a change (`Ctrl+C` and
+`./run-web-app.sh` again, or `./create-container-route-tools.sh`).
+
+Without the two Strava values the app still works with GPX files; the Strava
+tab then says "Strava is not set up".
+
+Press **Connect with Strava** once after each start. The app asks Strava for
+`activity:read_all`, read access to all your activities, so private rides are
+included. The tokens stay in memory only.
+
+Several apps can share one Strava API application, and they then share its
+request limit: by default 100 read requests per 15 minutes and 1,000 per day.
+The web app keeps 10 requests free for those other apps and fetches at most
+85 rides at a time. Only rides are fetched, of every cycling type; commutes
+only when **Include commutes** is ticked.
+
+**Stop fetching** under the progress bar stops a fetch and keeps the rides
+fetched before it. A period with more than 85 rides is refused as soon as
+they are found, without listing the rest. **Clear rides** forgets the fetched
+rides, the dates and the wheel, but keeps the Strava connection, the options
+and any GPX files.
+
+## Docker
+
+Copy `.env.example` to `.env` and fill it in. Set `TZ` in `.env` to your own
+time zone, for example `TZ=Europe/Oslo`, so the from and to dates match your
+local days; without it the container runs on UTC. Change `HOST_PORT` at the top
+of `create-container-route-tools.sh` if 8006 is taken. Then run the script:
+
+~~~bash
+./create-container-route-tools.sh
+~~~
+
+Open `http://<host>:8006`. Logs are in `docker logs route-tools`. The
+command-line tool is inside the container too, but its GPX files must be in the
+container first, and the result is written inside the container (to
+`/app/docs`), so copy both with `docker cp`:
+
+~~~bash
+docker cp gpx_tracks route-tools:/app/src/gpx_tracks
+docker exec route-tools python generate-wheel.py "gpx_tracks"
+docker cp route-tools:/app/docs/activity_wheel.png .
+~~~
+
 ## How to use with Strava Data
+
+The web app can fetch rides from Strava directly (see **Strava API app**); the
+export steps below are the alternative.
 
 1. Export from Strava:
    1. Single rides: Open any activity on Strava → click the ... (More) icon → Export GPX.

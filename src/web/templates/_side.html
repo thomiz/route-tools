@@ -1,0 +1,30 @@
+{% from "_icons.html" import icon %}
+{% set errors = errors|default({}, true) %}
+{% set oob = oob|default(false) %}
+<div class="side" id="side"{% if oob %} hx-swap-oob="true"{% endif %}>
+<section class="card" aria-labelledby="rides-h">
+<h2 id="rides-h">Rides</h2>
+<div class="tabs" role="tablist">
+<button class="tab{% if state.source == "gpx" %} on{% endif %}" role="tab" aria-selected="{{ "true" if state.source == "gpx" else "false" }}" hx-get="/source/gpx" hx-target="#side" hx-swap="outerHTML"{% if busy %} disabled{% endif %}>{{ icon("upload") }}GPX files</button>
+<button class="tab{% if state.source == "strava" %} on{% endif %}" role="tab" aria-selected="{{ "true" if state.source == "strava" else "false" }}" hx-get="/source/strava" hx-target="#side" hx-swap="outerHTML"{% if busy %} disabled{% endif %}>{{ icon("route") }}Strava</button>
+</div>
+<div id="source-panel">
+{% if state.source == "gpx" %}
+{% if state.view == "result" and state.uploads %}
+<div class="li summary-row">{{ icon("file") }}<div class="grow"><span class="name">{{ state.uploads|length }} GPX file{{ "" if state.uploads|length == 1 else "s" }}</span><span class="small">{{ state.uploads|first }}{% if state.uploads|length > 1 %} and {{ state.uploads|length - 1 }} more{% endif %}</span></div><button class="btn" type="button" hx-post="/gpx/clear" hx-target="#source-panel" hx-swap="innerHTML">Change files</button></div>
+{% else %}
+{% include "_source_gpx.html" %}
+{% endif %}
+{% else %}
+{% if state.view == "result" and state.fetch %}
+{% set fetched = state.fetch.rides %}
+<div class="li summary-row">{{ icon("route") }}<div class="grow"><span class="name">{{ fetched|length }} ride{{ "" if fetched|length == 1 else "s" }} from Strava</span><span class="small">{% if fetched %}{{ (fetched|first).local_date|date_range((fetched|last).local_date) }}{% endif %}</span></div><button class="btn" type="button" hx-get="/rides" hx-target="#main" hx-swap="innerHTML">Change rides</button></div>
+{% include "_clear_rides.html" %}
+{% else %}
+{% include "_source_strava.html" %}
+{% endif %}
+{% endif %}
+</div>
+</section>
+{% include "_options.html" %}
+</div>

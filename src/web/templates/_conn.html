@@ -1,0 +1,9 @@
+{% from "_icons.html" import icon %}
+<div id="conn" class="conn"{% if oob %} hx-swap-oob="true"{% endif %}>
+{% if state.auth.connected %}
+<span class="badge ok">{{ icon("circle-check") }}Connected to Strava</span>
+{% else %}
+<span class="badge">{{ icon("unplug") }}Strava not connected</span>
+<a href="/strava/connect"><img class="strava-connect" src="/static/strava/connect-with-strava-orange@2x.png" alt="Connect with Strava"></a>
+{% endif %}
+</div>

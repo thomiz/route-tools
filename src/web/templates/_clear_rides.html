@@ -1,0 +1,2 @@
+{% from "_icons.html" import icon %}
+<button class="btn danger wide" type="button" hx-post="/strava/clear" hx-target="#main" hx-swap="innerHTML"{% if busy %} disabled{% endif %}>{{ icon("trash-2") }}Clear rides</button>

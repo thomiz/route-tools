@@ -1,0 +1,58 @@
+{% from "_icons.html" import icon %}
+{% set errors = errors|default({}, true) %}
+{% set v = values|default(option_values(state.options), true) %}
+<section class="card" aria-labelledby="wheel-h">
+<h2 id="wheel-h">{{ icon("sliders-horizontal") }}Wheel options</h2>
+{% if busy %}
+<p class="small">{{ describe_options(state.options) }}</p>
+<button class="btn primary wide" type="button" disabled>{{ icon("chart-pie") }}Make wheel</button>
+<p class="small">Available again when this is done.</p>
+{% else %}
+{% set ride_list = state.view == "rides" and state.fetch %}
+{% set no_rides = state.source == "strava" and not state.fetch %}
+{% set chosen_count = 0 %}
+{% if ride_list %}{% if state.chosen is not none %}{% set chosen_count = state.chosen|length %}{% else %}{% set chosen_count = state.fetch.rides|selectattr("has_gps")|list|length %}{% endif %}{% endif %}
+<form id="wheel-form" hx-post="/generate" hx-target="#main" hx-swap="innerHTML" novalidate>
+<div class="field"><p class="label">Output</p>
+<div class="seg" role="radiogroup" aria-label="Output">
+<label><input type="radio" name="output" value="png"{% if v.output == "png" %} checked{% endif %}>PNG image</label>
+<label><input type="radio" name="output" value="html"{% if v.output == "html" %} checked{% endif %}>Interactive pages</label>
+</div>
+{% if errors.get("output") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["output"] }}</p>{% endif %}
+</div>
+<div class="field"><p class="label">Background</p>
+<div class="seg" role="radiogroup" aria-label="Background">
+<label><input type="radio" name="background" value="dark"{% if v.background == "dark" %} checked{% endif %}>Dark</label>
+<label><input type="radio" name="background" value="white"{% if v.background == "white" %} checked{% endif %}>White</label>
+<label><input type="radio" name="background" value="transparent"{% if v.background == "transparent" %} checked{% endif %}>Transparent</label>
+</div>
+{% if errors.get("background") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["background"] }}</p>{% endif %}
+</div>
+<div class="field field-labels"><p class="label">Labels</p>
+<div class="seg" role="radiogroup" aria-label="Labels">
+<label><input type="radio" name="transparent_theme" value="light"{% if v.transparent_theme != "dark" %} checked{% endif %}>For light backgrounds</label>
+<label><input type="radio" name="transparent_theme" value="dark"{% if v.transparent_theme == "dark" %} checked{% endif %}>For dark backgrounds</label>
+</div>
+{% if errors.get("transparent_theme") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["transparent_theme"] }}</p>{% endif %}
+</div>
+<div class="field field-scale">
+<div class="scale-head"><label class="label" for="scale">Map scale</label><span class="scale-value" data-scale-value>{{ v.map_scale }} %</span></div>
+<input class="range" id="scale" name="map_scale" type="range" min="100" max="400" step="25" value="{{ v.map_scale }}"{% if errors.get("map_scale") %} aria-invalid="true"{% endif %}>
+{% if errors.get("map_scale") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["map_scale"] }}</p>{% endif %}
+<p class="small">Larger means bigger place names and less map detail. PNG only.</p>
+</div>
+<details{% if errors.get("transit_gap_min") or errors.get("transit_min_km") %} open{% endif %}>
+<summary>{{ icon("train-front") }}Train or ferry<span class="small summary-value">{{ v.transit_gap_min }} min, {{ v.transit_min_km }} km</span></summary>
+<div class="row details-row">
+<div class="field"><label class="label" for="gap">Pause (min)</label><input class="input" id="gap" name="transit_gap_min" type="number" min="0" step="any" value="{{ v.transit_gap_min }}"{% if errors.get("transit_gap_min") %} aria-invalid="true"{% endif %}></div>
+<div class="field"><label class="label" for="min-km">Distance (km)</label><input class="input" id="min-km" name="transit_min_km" type="number" min="0" step="any" value="{{ v.transit_min_km }}"{% if errors.get("transit_min_km") %} aria-invalid="true"{% endif %}></div>
+</div>
+{% if errors.get("transit_gap_min") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["transit_gap_min"] }}</p>{% endif %}
+{% if errors.get("transit_min_km") %}<p class="err">{{ icon("octagon-alert", 16) }}{{ errors["transit_min_km"] }}</p>{% endif %}
+<p class="small">A pause at least this long, across at least this distance, counts as a train or ferry ride.</p>
+<label class="check"><input type="checkbox" name="transit_between_files"{% if v.transit_between_files %} checked{% endif %}>Also between rides on the same day</label>
+</details>
+<button class="btn primary wide" type="submit"{% if no_rides %} disabled{% endif %}>{{ icon("chart-pie") }}<span data-make-label>{% if ride_list %}Make wheel from {{ chosen_count }} ride{{ "" if chosen_count == 1 else "s" }}{% else %}Make wheel{% endif %}</span></button>
+</form>
+{% endif %}
+</section>
